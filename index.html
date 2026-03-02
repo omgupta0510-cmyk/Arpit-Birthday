@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Arpit Birthday Rocket Surprise</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+h1{
+    margin-top:70px;
+    font-size:40px;
+    text-shadow:0 0 20px cyan,0 0 40px pink;
+}
+#countdown{
+    font-size:30px;
+}
+#message{
+    display:none;
+    font-size:50px;
+    margin-top:20px;
+    animation:glow 1s infinite alternate;
+}
+@keyframes glow{
+    from{ text-shadow:0 0 20px yellow; }
+    to{ text-shadow:0 0 40px red; }
+}
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+}
+</style>
+</head>
+<body>
+
+<h1>🎉 Countdown to Arpit's Birthday 🎉</h1>
+<div id="countdown"></div>
+<div id="message">🎂🎊 Happy Birthday Arpit 🎊🎂</div>
+
+<audio id="music" loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="canvas"></canvas>
+
+<script>
+var birthday = new Date("March 3, 2026 00:00:00").getTime();
+var countdown = document.getElementById("countdown");
+var message = document.getElementById("message");
+var music = document.getElementById("music");
+
+var timer = setInterval(function(){
+    var now = new Date().getTime();
+    var distance = birthday - now;
+
+    var d = Math.floor(distance/(1000*60*60*24));
+    var h = Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+    var m = Math.floor((distance%(1000*60*60))/(1000*60));
+    var s = Math.floor((distance%(1000*60))/1000);
+
+    countdown.innerHTML = d+"d "+h+"h "+m+"m "+s+"s ";
+
+    if(distance < 0){
+        clearInterval(timer);
+        countdown.style.display="none";
+        message.style.display="block";
+        startFireworks();
+    }
+},1000);
+
+document.body.addEventListener("click",function(){
+    music.play();
+});
+
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+var particles = [];
+
+function startFireworks(){
+    setInterval(launchRocket,800);
+    animate();
+}
+
+function launchRocket(){
+    var x = Math.random()*canvas.width;
+    var y = canvas.height;
+    var targetY = Math.random()*canvas.height/2;
+    var speed = 5;
+    var rocket = {x:x,y:y,targetY:targetY,speed:speed};
+    
+    var rocketInterval = setInterval(function(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        rocket.y -= rocket.speed;
+        ctx.beginPath();
+        ctx.arc(rocket.x,rocket.y,4,0,Math.PI*2);
+        ctx.fillStyle="white";
+        ctx.fill();
+
+        if(rocket.y <= rocket.targetY){
+            clearInterval(rocketInterval);
+            explode(rocket.x,rocket.y);
+        }
+    },20);
+}
+
+function explode(x,y){
+    for(var i=0;i<80;i++){
+        particles.push({
+            x:x,
+            y:y,
+            angle:Math.random()*2*Math.PI,
+            speed:Math.random()*5,
+            radius:Math.random()*3+1,
+            color:"hsl("+Math.random()*360+",100%,50%)",
+            life:100
+        });
+    }
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(function(p,i){
+        p.x += Math.cos(p.angle)*p.speed;
+        p.y += Math.sin(p.angle)*p.speed;
+        p.life--;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+        ctx.fillStyle=p.color;
+        ctx.fill();
+        if(p.life<=0){
+            particles.splice(i,1);
+        }
+    });
+}
+</script>
+
+</body>
+</html>
